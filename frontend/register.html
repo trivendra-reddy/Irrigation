@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register Page</title>
+  <link rel="stylesheet" href="register.css">
+  <a href="firstpage.html" style="font-size: 1.5rem;"><b>🏠Home</b></a>
+</head>
+<body>
+  <h2>Register</h2>
+  <form id="registerForm">
+    USERNAME : <br>
+    <input type="text" id="username" name="username" placeholder="ENTER USERNAME " required ><br>
+
+    PASSWORD :  <br>
+    <input type="password" id="password" name="password" placeholder="ENTER PASSWORD" required><br>
+
+    CONFIRM PASSWORD :  <br>
+    <input type="password" id="confirm" name="confirm" placeholder="ENTER CONFIRM PASSWORD"required><br>
+    
+    <button type="submit">Register</button>  <br><br>
+    have an account ? <a href="login.html">login</a>
+  </form>
+  <div id="message" style="margin-top: 15px; text-align: center;"></div>
+
+  <script>
+    document.getElementById('registerForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const form = event.target;
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
+      const messageDiv = document.getElementById('message');
+
+      try {
+        const response = await fetch('http://localhost:5000/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          messageDiv.style.color = 'green';
+          messageDiv.textContent = result.message + ' Redirecting to login...';
+          setTimeout(() => window.location.href = 'login.html', 2000);
+        } else {
+          messageDiv.style.color = 'red';
+          messageDiv.textContent = 'Error: ' + result.message;
+        }
+      } catch (error) {
+        messageDiv.style.color = 'red';
+        messageDiv.textContent = 'Could not connect to the server. Please try again later.';
+        console.error('Registration fetch error:', error);
+      }
+    });
+  </script>
+</body>
+</html>

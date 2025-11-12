@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Welcome - Irrigation Dashboard</title>
+  <link rel="stylesheet" href="main.css">
+</head>
+<body>
+
+  <h1 align="center">🌱 Welcome to Smart Irrigation Dashboard</h1>
+  <h3 align="center">✅ You are successfully logged in!</h3>
+
+  <div align="center" style="font-size: 1.3rem;">
+    <a href="techniques.html">💧 Techniques</a> | 
+    <a href="subsidies.html">🌾 subsidies</a> | 
+    <a href="feedback.html">📝 Feedback</a> | 
+    <a href="login.html">🚪 Logout</a>
+  </div> 
+
+  <h2 align="center">🌍 Enter Your Farming Details</h2>
+
+  <!-- Updated form -->
+  <form id="irrigationForm" align="center">
+   <b>Select Crop:</b>
+<select id="crop" name="crop" required>
+  <option value="">-- Choose Crop --</option>
+
+    <option value="Paddy">🌾 Paddy</option>
+    <option value="Maize">🌽 Maize</option>
+    <option value="Bajra">🌾 Bajra (Pearl Millet)</option>
+    <option value="Red Gram">🍛 Red Gram (Tur / Arhar)</option>
+    <option value="Green Gram">🥣 Green Gram (Moong)</option>
+    <option value="Cotton">🧵 Cotton</option>
+    <option value="Chilli">🌶️ Chilli</option>
+</select><br><br>
+
+<b>Enter Area (in acres):</b>
+<input type="number" id="area" name="area" placeholder="e.g. 1" min="1" max="5" step="1" required>
+<br><br>
+
+
+ <b>Select Soil Type:</b>
+<select id="soil" name="soil" required>
+  <option value="">-- Choose Soil Type --</option>
+  <option value="Alluvial">🏞️ Alluvial Soil  </option>
+  <option value="Black Soil">⚫ Black Soil </option>
+  <option value="Red Soil">🟥 Red Soil </option>
+  <option value="Coastal Sandy Soil">🏖️ Coastal Sandy Soil </option>
+</select><br><br>
+
+
+    <b>Available Water Level:</b>
+    <select id="water" name="water" required>
+      <option value="Very Low">💧 Very Low</option>
+      <option value="Low">🚰 Low</option>
+      <option value="Medium">💦 Medium</option>
+      <option value="High">🌊 High</option>
+    </select><br><br>
+
+    <button type="submit">💡 Suggest Irrigation Method</button>
+  </form>
+
+  <!-- Div to show suggestion results -->
+  <div id="result" align="center" style="margin-top:20px;"></div>
+
+  <!-- JavaScript -->
+  <script>
+    document.getElementById("irrigationForm").addEventListener("submit", async function(event) {
+      event.preventDefault(); // Prevent page reload
+
+      // Gather form values
+      const data = {
+        crop: document.getElementById("crop").value,
+        soil: document.getElementById("soil").value,
+        water: document.getElementById("water").value,
+        area: document.getElementById("area").value
+      };
+
+      // Send data to backend (Node.js + MongoDB)
+      const resultDiv = document.getElementById("result");
+      resultDiv.innerHTML = "<p>Loading suggestion...</p>";
+
+      try {
+        const response = await fetch("http://localhost:5000/suggest", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+
+        if (!response.ok) {
+          throw new Error(`Server responded with status: ${response.status}`);
+        }
+
+        const result = await response.json();
+
+        // Display results dynamically
+        let output = "";
+        if (result.method) {
+          output = `
+            <h3>Recommended Method: ${result.method}</h3>
+            <p>${result.description}</p>
+            <img src="${result.image}" width="300"><br><br>
+            <video width="400" controls>
+              <source src="${result.video}" type="video/mp4">
+            </video>
+            <br>
+            <a href="${result.video}" download style="display: inline-block; margin-top: 10px; padding: 8px 15px; background-color: #4CAF50; color: white; text-decoration: none; border-radius: 5px;">📥 Download Video</a>
+          `;
+        } else {
+          output = `<p>${result.message}</p>`;
+        }
+        resultDiv.innerHTML = output;
+      } catch (error) {
+        console.error("Fetch Error:", error);
+        resultDiv.innerHTML = `<p style="color: red;">⚠️ Could not fetch suggestion. Please ensure the server is running and try again.</p>`;
+      }
+    });
+  </script>
+
+</body>
+</html>

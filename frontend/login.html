@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login Page</title>
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+     <table width="100%">
+    <tr>
+      <td align ="right">
+        <a href="firstpage.html" style="font-size: 1.5rem;"><b>🏠Home</b></a>
+      </td>
+    </tr>
+  </table>
+  <h2>Login</h2>
+
+  <form id="loginForm">
+    USERNAME : <br>
+    <input type="text" id="username" name="username" required><br><br>
+
+    PASSWORD : <br>
+    <input type="password" id="password" name="password" required><br><br>
+
+    <label><input type="checkbox" id="isAdmin" name="isAdmin"> Admin Login</label><br><br>
+    <button type="submit">Login</button>
+  </form>
+
+  <div id="message" style="margin-top: 15px;"></div>
+  
+
+  <p>
+    Don't have account :<a href="register.html">New Register</a>
+  </p>
+
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const form = event.target;
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
+      const messageDiv = document.getElementById('message');
+      const isAdmin = document.getElementById('isAdmin').checked;
+
+      try {
+        let url = isAdmin ? 'http://localhost:5000/admin/login' : 'http://localhost:5000/login';
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+        if (response.ok) {
+          if (isAdmin && result.token) {
+            localStorage.setItem('adminToken', result.token);
+            window.location.href = 'admin_feedback.html';
+          } else {
+            window.location.href = 'main.html';
+          }
+        } else {
+          messageDiv.style.color = 'red';
+          messageDiv.textContent = 'Error: ' + (result.message || 'Login failed.');
+        }
+      } catch (error) {
+        messageDiv.style.color = 'red';
+        messageDiv.textContent = 'Could not connect to the server. Please try again later.';
+        console.error('Login fetch error:', error);
+      }
+    });
+  </script>
+</body>
+</html>
